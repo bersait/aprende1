@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude Code · Curso de Claude</title>
+    <link rel="stylesheet" href="../css/estilos.css">
+</head>
+<body>
+    <header class="sitio">
+        <div class="contenedor">
+            <a class="marca" href="../index.html">Curso de Claude <span>· REMISA</span></a>
+            <a href="../index.html">Temario</a>
+        </div>
+    </header>
+
+    <main class="contenedor">
+        <span class="etiqueta">Módulo 4</span>
+        <h1>Claude Code</h1>
+        <p class="intro">
+            Claude Code es la versión de Claude pensada para programar. En lugar de solo conversar,
+            puede leer los archivos de un proyecto, editarlos, ejecutar comandos y proponer cambios,
+            siempre con tu supervisión.
+        </p>
+
+        <h2>Lo que aprenderás</h2>
+        <ul>
+            <li>En qué se diferencia Claude Code del chat de claude.ai.</li>
+            <li>Dónde se puede usar.</li>
+            <li>Un flujo de trabajo básico y buenas prácticas.</li>
+        </ul>
+
+        <h2>Chat vs. Claude Code</h2>
+        <table>
+            <tr><th></th><th>Chat (claude.ai)</th><th>Claude Code</th></tr>
+            <tr><td>Acceso al código</td><td>Solo lo que pegas o adjuntas.</td><td>Lee el repositorio completo.</td></tr>
+            <tr><td>Cambios</td><td>Te sugiere código para copiar.</td><td>Edita los archivos directamente.</td></tr>
+            <tr><td>Comandos</td><td>No los ejecuta.</td><td>Ejecuta pruebas, compila y usa Git (con tu permiso).</td></tr>
+            <tr><td>Ideal para</td><td>Preguntas y fragmentos sueltos.</td><td>Tareas sobre un proyecto real.</td></tr>
+        </table>
+
+        <h2>¿Dónde se usa?</h2>
+        <ul>
+            <li><strong>Terminal:</strong> se instala y se abre con el comando <code>claude</code> dentro de la carpeta del proyecto.</li>
+            <li><strong>Editores:</strong> extensiones para VS Code y JetBrains.</li>
+            <li><strong>Web y aplicación de escritorio:</strong> conectado a un repositorio de GitHub, trabaja en la nube y puede abrir un <em>pull request</em> con los cambios.</li>
+        </ul>
+
+        <h2>Un flujo de trabajo básico</h2>
+        <ol>
+            <li><strong>Explica la tarea</strong> como lo harías con un compañero: qué quieres lograr y por qué.</li>
+            <li><strong>Pide un plan primero</strong> en cambios grandes: «Antes de editar, dime qué archivos vas a tocar».</li>
+            <li><strong>Revisa los cambios</strong> que propone; Claude Code pide permiso antes de acciones importantes.</li>
+            <li><strong>Prueba</strong> el resultado: pídele que ejecute las pruebas o revisa la página en el navegador.</li>
+            <li><strong>Guarda el trabajo</strong> con Git: un commit o un pull request para que otra persona lo revise.</li>
+        </ol>
+
+        <h3>Ejemplos de instrucciones</h3>
+        <pre>Explícame cómo está organizado este repositorio y qué hace cada carpeta.</pre>
+        <pre>En index.html agrega un enlace al módulo 5 del curso, con el mismo
+estilo que los demás, y muéstrame el cambio antes de guardarlo.</pre>
+        <pre>Las pruebas de facturación fallan. Encuentra la causa, corrígela y
+vuelve a ejecutar solo esas pruebas.</pre>
+
+        <h2>Buenas prácticas</h2>
+        <ul>
+            <li>Trabaja en una <strong>rama</strong> aparte, nunca directo en la principal.</li>
+            <li>Pide cambios <strong>pequeños y concretos</strong>; es más fácil revisarlos.</li>
+            <li>Crea un archivo <code>CLAUDE.md</code> en el repositorio con las reglas del proyecto (convenciones, comandos de prueba). Claude Code lo lee al empezar.</li>
+            <li>No compartas contraseñas ni claves en la conversación.</li>
+            <li>Revisa siempre el código antes de fusionarlo: la responsabilidad sigue siendo del equipo.</li>
+        </ul>
+
+        <div class="nota">
+            <strong>Dato curioso</strong>
+            Este mismo curso se creó con Claude Code: se le pidió la estructura del sitio y abrió un
+            pull request en el repositorio para revisarlo.
+        </div>
+
+        <div class="ejercicio">
+            <strong>Ejercicio</strong>
+            Abre este repositorio con Claude Code y pídele que te explique su estructura. Después pídele
+            un cambio pequeño (por ejemplo, corregir un texto) y revisa el resultado antes de aceptarlo.
+        </div>
+
+        <nav class="modulos">
+            <a href="03-proyectos-y-archivos.html">← Módulo 3: Proyectos y archivos</a>
+            <a href="../index.html">Volver al temario →</a>
+        </nav>
+    </main>
+
+    <footer class="sitio">
+        <div class="contenedor">Curso interno de REMISA sobre el uso de Claude.</div>
+    </footer>
+</body>
+</html>
