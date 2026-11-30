@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code con PyCharm y VPS</title>
+  <meta name="description" content="Módulo del curso IA REMISA: cómo usar Claude Code con PyCharm y trabajar en remoto en un VPS de IONOS con FastAPI, Vue, PostgreSQL, NGINX, git y GitHub.">
+  <style>
+    :root {
+      --bg: #fbfaf7;
+      --surface: #ffffff;
+      --text: #1f2328;
+      --muted: #5b6470;
+      --border: #e3e0d8;
+      --accent: #c2410c;
+      --accent-soft: #fff1e8;
+      --code-bg: #f3f1ec;
+      --tip: #0f766e;
+      --tip-soft: #e8f6f4;
+      --warn: #b45309;
+      --warn-soft: #fff7e6;
+      --danger: #b91c1c;
+      --danger-soft: #fdecec;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #16181c;
+        --surface: #1e2126;
+        --text: #e8e6e1;
+        --muted: #a3a9b2;
+        --border: #30343b;
+        --accent: #fb923c;
+        --accent-soft: #2b1d14;
+        --code-bg: #262a31;
+        --tip: #5eead4;
+        --tip-soft: #13282a;
+        --warn: #fbbf24;
+        --warn-soft: #2a2213;
+        --danger: #f87171;
+        --danger-soft: #2c1617;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #16181c; --surface: #1e2126; --text: #e8e6e1; --muted: #a3a9b2;
+      --border: #30343b; --accent: #fb923c; --accent-soft: #2b1d14; --code-bg: #262a31;
+      --tip: #5eead4; --tip-soft: #13282a; --warn: #fbbf24; --warn-soft: #2a2213;
+      --danger: #f87171; --danger-soft: #2c1617;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    a { color: var(--accent); }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 48px;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+    nav.toc {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      font-size: 15px;
+    }
+    nav.toc .back { display: inline-block; margin-bottom: 16px; font-size: 14px; }
+    nav.toc p { margin: 0 0 8px; font-weight: 600; color: var(--muted); text-transform: uppercase; font-size: 12px; letter-spacing: .06em; }
+    nav.toc ol { margin: 0; padding-left: 28px; }
+    nav.toc li { margin: 6px 0; }
+    nav.toc a { color: var(--text); text-decoration: none; }
+    nav.toc a:hover { color: var(--accent); }
+    main { min-width: 0; }
+    header.hero { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 8px; }
+    .kicker { color: var(--accent); font-weight: 600; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+    h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.15; margin: 8px 0 12px; }
+    .lead { font-size: 19px; color: var(--muted); margin: 0; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pill { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 600; }
+    section { padding-top: 24px; }
+    h2 { font-size: 26px; margin: 32px 0 8px; scroll-margin-top: 16px; }
+    h2 .num { color: var(--accent); margin-right: 8px; }
+    h3 { font-size: 19px; margin: 28px 0 6px; }
+    p, li { max-width: 72ch; overflow-wrap: anywhere; }
+    pre { overflow-wrap: normal; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: 1px 6px; border-radius: 4px; }
+    .code {
+      position: relative;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 12px 0 18px;
+    }
+    .code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-size: 14px; line-height: 1.55; }
+    .code pre code { background: none; padding: 0; font-size: inherit; }
+    .code .label { display: block; padding: 6px 16px 0; font-size: 12px; color: var(--muted); font-weight: 600; }
+    .copy {
+      position: absolute; top: 6px; right: 6px;
+      font: inherit; font-size: 12px;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px;
+      padding: 3px 10px; cursor: pointer;
+    }
+    .copy:hover { border-color: var(--accent); }
+    .callout { border-left: 4px solid; border-radius: 6px; padding: 12px 16px; margin: 16px 0; }
+    .callout p { margin: 4px 0; }
+    .callout strong:first-child { display: block; margin-bottom: 2px; }
+    .tip { border-color: var(--tip); background: var(--tip-soft); }
+    .warn { border-color: var(--warn); background: var(--warn-soft); }
+    .danger { border-color: var(--danger); background: var(--danger-soft); }
+    ol.steps { counter-reset: s; list-style: none; padding-left: 0; }
+    ol.steps > li { counter-increment: s; position: relative; padding-left: 44px; margin: 14px 0; }
+    ol.steps > li::before {
+      content: counter(s);
+      position: absolute; left: 0; top: 0;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--accent); color: #fff; font-weight: 700; font-size: 14px;
+      display: grid; place-items: center;
+    }
+    .diagram {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; margin: 16px 0; overflow-x: auto;
+    }
+    .diagram svg { display: block; width: 100%; min-width: 560px; height: auto; }
+    .diagram text { fill: var(--text); font: 13px system-ui, sans-serif; }
+    .diagram .box { fill: var(--surface); stroke: var(--border); stroke-width: 1.5; }
+    .diagram .hl { fill: var(--accent-soft); stroke: var(--accent); }
+    .diagram .line { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+    .diagram .small { fill: var(--muted); font-size: 11px; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; font-size: 15px; }
+    .table-wrap { overflow-x: auto; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+    ul.check { list-style: none; padding-left: 0; }
+    ul.check li { padding-left: 30px; position: relative; margin: 8px 0; }
+    ul.check input { position: absolute; left: 0; top: 5px; width: 18px; height: 18px; accent-color: var(--accent); }
+    .prompt {
+      background: var(--surface); border: 1px dashed var(--accent); border-radius: 8px;
+      padding: 10px 14px; margin: 10px 0; font-style: italic;
+    }
+    footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; gap: 16px; padding: 20px 16px 60px; }
+      nav.toc { position: static; max-height: none; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: var(--surface); }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <nav class="toc" aria-label="Contenido del módulo">
+    <a class="back" href="../index.html">← Volver al curso</a>
+    <p>En este módulo</p>
+    <ol>
+      <li><a href="#que-es">Qué vas a aprender</a></li>
+      <li><a href="#instalar">Instalar Claude Code</a></li>
+      <li><a href="#pycharm">Conectar con PyCharm</a></li>
+      <li><a href="#primer-uso">Tu primera sesión</a></li>
+      <li><a href="#arquitectura">El VPS de un vistazo</a></li>
+      <li><a href="#vps">Preparar el VPS de IONOS</a></li>
+      <li><a href="#remoto">PyCharm + Claude en remoto</a></li>
+      <li><a href="#git">git y GitHub</a></li>
+      <li><a href="#backend">FastAPI + PostgreSQL</a></li>
+      <li><a href="#frontend">Vue</a></li>
+      <li><a href="#nginx">NGINX y HTTPS</a></li>
+      <li><a href="#flujo">Flujo de trabajo diario</a></li>
+      <li><a href="#seguridad">Buenas prácticas</a></li>
+      <li><a href="#problemas">Solución de problemas</a></li>
+      <li><a href="#checklist">Checklist final</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <p class="kicker">Curso IA REMISA · Módulo práctico</p>
+      <h1>Claude Code con PyCharm y un VPS</h1>
+      <p class="lead">Paso a paso para instalar Claude Code, usarlo dentro de PyCharm y trabajar en remoto en un servidor de IONOS con FastAPI, Vue, PostgreSQL, NGINX, git y GitHub.</p>
+      <div class="meta">
+        <span class="pill">Nivel: principiante</span>
+        <span class="pill">Tiempo: 2 a 3 horas</span>
+        <span class="pill">Sistema del servidor: Ubuntu</span>
+      </div>
+    </header>
+
+    <!-- 1 -->
+    <section id="que-es">
+      <h2><span class="num">1</span>Qué vas a aprender</h2>
+      <p><strong>Claude Code</strong> es un asistente de programación que vive en la terminal. Lee tu proyecto, propone cambios, edita archivos y ejecuta comandos, siempre pidiéndote permiso. El <strong>plugin de PyCharm</strong> lo conecta con el editor para que veas los cambios como un “diff” (comparación antes/después) y le pases contexto con un clic.</p>
+      <p>Al terminar este módulo podrás:</p>
+      <ul>
+        <li>Instalar Claude Code en tu computadora y en un servidor.</li>
+        <li>Usar Claude Code dentro de PyCharm con el plugin oficial.</li>
+        <li>Abrir desde PyCharm un proyecto que vive en un VPS de IONOS y pedirle a Claude que trabaje ahí.</li>
+        <li>Montar una aplicación con FastAPI (backend), Vue (frontend), PostgreSQL (base de datos) y NGINX (servidor web).</li>
+        <li>Guardar todo con git y GitHub con un flujo de ramas y Pull Requests.</li>
+      </ul>
+      <h3>Lo que necesitas antes de empezar</h3>
+      <ul>
+        <li>Una cuenta de Claude con acceso a Claude Code (plan Pro, Max, Team o Enterprise) o una clave de la API de Anthropic.</li>
+        <li><strong>PyCharm</strong> 2023.x o más reciente (Community o Professional). Para el desarrollo remoto por SSH se necesita <strong>PyCharm Professional</strong>.</li>
+        <li>Un <strong>VPS de IONOS</strong> con Ubuntu 22.04 o 24.04 y su IP pública (la ves en el Cloud Panel de IONOS).</li>
+        <li>Una cuenta de <strong>GitHub</strong>.</li>
+        <li>Opcional: un dominio apuntando a la IP del VPS (para HTTPS).</li>
+      </ul>
+      <div class="callout tip">
+        <strong>Consejo</strong>
+        <p>Los nombres de menús pueden cambiar un poco según la versión de PyCharm. Si no encuentras una opción exacta, usa la búsqueda de PyCharm con <code>Shift</code> dos veces y escribe su nombre.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section id="instalar">
+      <h2><span class="num">2</span>Instalar Claude Code en tu computadora</h2>
+      <ol class="steps">
+        <li>
+          <p>Abre una terminal (en Windows, PowerShell) y ejecuta el instalador oficial.</p>
+          <div class="code"><span class="label">macOS / Linux / WSL</span><button class="copy">Copiar</button><pre><code>curl -fsSL https://claude.ai/install.sh | bash</code></pre></div>
+          <div class="code"><span class="label">Windows (PowerShell)</span><button class="copy">Copiar</button><pre><code>irm https://claude.ai/install.ps1 | iex</code></pre></div>
+          <p>Si ya usas Node.js 18 o más reciente, también funciona con npm:</p>
+          <div class="code"><button class="copy">Copiar</button><pre><code>npm install -g @anthropic-ai/claude-code</code></pre></div>
+        </li>
+        <li>
+          <p>Comprueba que quedó instalado:</p>
+          <div class="code"><button class="copy">Copiar</button><pre><code>claude --version</code></pre></div>
+        </li>
+        <li>
+          <p>Entra a la carpeta de un proyecto y arranca Claude. La primera vez te pedirá iniciar sesión en el navegador.</p>
+          <div class="code"><button class="copy">Copiar</button><pre><code>cd mi-proyecto
+claude</code></pre></div>
+        </li>
+      </ol>
+      <div class="callout warn">
+        <strong>Ojo</strong>
+        <p>No uses <code>sudo</code> para instalar Claude Code. Si la terminal no encuentra el comando <code>claude</code>, cierra y vuelve a abrir la terminal para que cargue la nueva ruta.</p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section id="pycharm">
+      <h2><span class="num">3</span>Conectar Claude Code con PyCharm</h2>
+      <ol class="steps">
+        <li>En PyCharm abre <strong>Settings → Plugins → Marketplace</strong> (en macOS: <strong>PyCharm → Settings</strong>).</li>
+        <li>Busca <strong>“Claude Code”</strong> (publicado por Anthropic) y pulsa <strong>Install</strong>.</li>
+        <li><strong>Reinicia PyCharm por completo</strong>. Es necesario para que el plugin se active.</li>
+        <li>Abre tu proyecto y la terminal integrada de PyCharm (<strong>View → Tool Windows → Terminal</strong>). Escribe <code>claude</code>. Al arrancar desde esa terminal, Claude detecta PyCharm solo.</li>
+        <li>Si arrancaste Claude en una terminal externa, conéctalo escribiendo <code>/ide</code> dentro de Claude y eligiendo PyCharm.</li>
+        <li>Escribe <code>/config</code> y deja la opción de herramienta de diff en <code>auto</code> para que los cambios se abran en el visor de diferencias de PyCharm.</li>
+      </ol>
+
+      <h3>Qué te da el plugin</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Función</th><th>Cómo se usa</th></tr></thead>
+        <tbody>
+          <tr><td>Abrir Claude rápido</td><td><code>Ctrl+Esc</code> (Windows/Linux) o <code>Cmd+Esc</code> (macOS), o el botón de Claude en la barra.</td></tr>
+          <tr><td>Ver cambios como diff</td><td>Cada edición propuesta se abre en el visor de PyCharm. Aceptas o rechazas.</td></tr>
+          <tr><td>Contexto de la selección</td><td>Selecciona código en el editor y Claude ya sabe de qué hablas.</td></tr>
+          <tr><td>Referencias a archivos</td><td><code>Ctrl+Alt+K</code> (Windows/Linux) o <code>Cmd+Option+K</code> (macOS) inserta algo como <code>@app/main.py#L10-25</code>.</td></tr>
+          <tr><td>Errores del editor</td><td>Claude ve los errores y advertencias (inspecciones) que marca PyCharm y puede corregirlos.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="callout tip">
+        <strong>Si usas WSL en Windows</strong>
+        <p>Instala Claude Code dentro de WSL y abre la terminal de PyCharm con WSL. Si PyCharm no se detecta, revisa la configuración de red de WSL o el firewall de Windows.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section id="primer-uso">
+      <h2><span class="num">4</span>Tu primera sesión</h2>
+      <ol class="steps">
+        <li>
+          <p>Pídele que conozca el proyecto y cree un archivo <code>CLAUDE.md</code>. Ese archivo es la “memoria” del proyecto: comandos, convenciones y reglas que Claude leerá en cada sesión.</p>
+          <div class="code"><button class="copy">Copiar</button><pre><code>/init</code></pre></div>
+        </li>
+        <li>
+          <p>Haz preguntas antes de pedir cambios:</p>
+          <div class="prompt">“Explícame la estructura de este proyecto y cómo se arranca en local.”</div>
+        </li>
+        <li>
+          <p>Pide un cambio pequeño y revisa el diff en PyCharm antes de aceptarlo:</p>
+          <div class="prompt">“Agrega un endpoint GET /salud en FastAPI que devuelva {"ok": true} y un test para él.”</div>
+        </li>
+      </ol>
+      <h3>Comandos y atajos útiles</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Comando</th><th>Para qué sirve</th></tr></thead>
+        <tbody>
+          <tr><td><code>Shift+Tab</code></td><td>Cambia de modo. El <strong>modo plan</strong> solo analiza y propone, sin tocar archivos. Ideal para empezar.</td></tr>
+          <tr><td><code>Esc</code></td><td>Detiene a Claude en lo que esté haciendo.</td></tr>
+          <tr><td><code>/clear</code></td><td>Empieza una conversación nueva (útil al cambiar de tarea).</td></tr>
+          <tr><td><code>/permissions</code></td><td>Revisa qué comandos puede ejecutar Claude sin preguntar.</td></tr>
+          <tr><td><code>/help</code></td><td>Lista de todos los comandos.</td></tr>
+          <tr><td><code>@archivo</code></td><td>Menciona un archivo para darle contexto.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section id="arquitectura">
+      <h2><span class="num">5</span>El VPS de un vistazo</h2>
+      <p>Así quedará la aplicación en el servidor. NGINX recibe todo el tráfico: entrega los archivos de Vue ya compilados y reenvía las rutas <code>/api</code> a FastAPI, que habla con PostgreSQL. Tú trabajas desde PyCharm por SSH y el código se guarda en GitHub.</p>
+      <div class="diagram" role="img" aria-label="Diagrama: navegador a NGINX; NGINX sirve Vue y reenvía /api a FastAPI; FastAPI usa PostgreSQL; PyCharm se conecta por SSH; el VPS sincroniza con GitHub.">
+        <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color: var(--muted)"></path>
+            </marker>
+          </defs>
+          <rect x="230" y="20" width="510" height="260" rx="12" class="box" stroke-dasharray="6 4"></rect>
+          <text x="246" y="42" font-weight="600">VPS de IONOS (Ubuntu)</text>
+
+          <rect x="20" y="70" width="150" height="54" rx="8" class="box"></rect>
+          <text x="95" y="102" text-anchor="middle">Navegador</text>
+
+          <rect x="20" y="196" width="150" height="54" rx="8" class="box hl"></rect>
+          <text x="95" y="220" text-anchor="middle">PyCharm</text>
+          <text x="95" y="238" text-anchor="middle" class="small">+ plugin Claude Code</text>
+
+          <rect x="260" y="70" width="140" height="54" rx="8" class="box"></rect>
+          <text x="330" y="94" text-anchor="middle">NGINX</text>
+          <text x="330" y="112" text-anchor="middle" class="small">puertos 80 / 443</text>
+
+          <rect x="440" y="62" width="130" height="34" rx="8" class="box"></rect>
+          <text x="505" y="84" text-anchor="middle">Vue (dist/)</text>
+
+          <rect x="440" y="110" width="130" height="44" rx="8" class="box"></rect>
+          <text x="505" y="130" text-anchor="middle">FastAPI</text>
+          <text x="505" y="146" text-anchor="middle" class="small">127.0.0.1:8000</text>
+
+          <rect x="600" y="110" width="124" height="44" rx="8" class="box"></rect>
+          <text x="662" y="136" text-anchor="middle">PostgreSQL</text>
+
+          <rect x="260" y="196" width="200" height="54" rx="8" class="box hl"></rect>
+          <text x="360" y="220" text-anchor="middle">Claude Code + git</text>
+          <text x="360" y="238" text-anchor="middle" class="small">en /home/dev/proyectos</text>
+
+          <rect x="560" y="196" width="164" height="54" rx="8" class="box"></rect>
+          <text x="642" y="228" text-anchor="middle">GitHub</text>
+
+          <path d="M170 97 H258" class="line" marker-end="url(#a)"></path>
+          <text x="214" y="90" text-anchor="middle" class="small">HTTPS</text>
+          <path d="M400 88 L438 80" class="line" marker-end="url(#a)"></path>
+          <path d="M400 106 L438 126" class="line" marker-end="url(#a)"></path>
+          <text x="420" y="152" text-anchor="middle" class="small">/api</text>
+          <path d="M570 132 H598" class="line" marker-end="url(#a)"></path>
+          <path d="M170 223 H258" class="line" marker-end="url(#a)"></path>
+          <text x="214" y="216" text-anchor="middle" class="small">SSH</text>
+          <path d="M460 223 H558" class="line" marker-end="url(#a)" marker-start="url(#a)"></path>
+          <text x="510" y="216" text-anchor="middle" class="small">push / pull</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section id="vps">
+      <h2><span class="num">6</span>Preparar el VPS de IONOS</h2>
+      <h3>6.1 Primer acceso</h3>
+      <ol class="steps">
+        <li>En el <strong>Cloud Panel de IONOS</strong>, entra a <strong>Servidores y Cloud</strong>, elige tu VPS y copia su <strong>IP</strong> y la contraseña inicial de <code>root</code>.</li>
+        <li>
+          <p>En la sección <strong>Red → Políticas de firewall</strong> del panel, asegúrate de permitir los puertos <strong>22</strong> (SSH), <strong>80</strong> (HTTP) y <strong>443</strong> (HTTPS).</p>
+        </li>
+        <li>
+          <p>Conéctate desde tu terminal (cambia la IP por la tuya):</p>
+          <div class="code"><button class="copy">Copiar</button><pre><code>ssh root@203.0.113.10</code></pre></div>
+        </li>
+      </ol>
+
+      <h3>6.2 Crear un usuario de trabajo</h3>
+      <p>No trabajes como <code>root</code>. Crea un usuario, por ejemplo <code>dev</code>, con permisos de administrador:</p>
+      <div class="code"><button class="copy">Copiar</button><pre><code>adduser dev
+usermod -aG sudo dev</code></pre></div>
+
+      <h3>6.3 Acceso con llave SSH (sin contraseña)</h3>
+      <p>En <strong>tu computadora</strong> (no en el servidor), crea una llave y cópiala al VPS:</p>
+      <div class="code"><button class="copy">Copiar</button><pre><code>ssh-keygen -t ed25519 -C "tu-correo@remisa"
+ssh-copy-id dev@203.0.113.10
+ssh dev@203.0.113.10</code></pre></div>
+      <div class="callout tip">
+        <strong>En Windows</strong>
+        <p>Si no tienes <code>ssh-copy-id</code>, copia el contenido de <code>C:\Users\TU_USUARIO\.ssh\id_ed25519.pub</code> y pégalo en el servidor dentro de <code>/home/dev/.ssh/authorized_keys</code>.</p>
+      </div>
+
+      <h3>6.4 Instalar las herramientas</h3>
+      <p>Ya conectado como <code>dev</code>:</p>
+      <div class="code"><button class="copy">Copiar</button><pre><code>sudo apt update && sudo apt upgrade -y
+sudo apt install -y git curl ufw nginx postgresql postgresql-contrib \
+  python3 python3-venv python3-pip
+
+# Node.js (para compilar Vue) con nvm
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+source ~/.bashrc
+nvm install --lts</code></pre></div>
+
+      <h3>6.5 Firewall del servidor</h3>
+      <div class="code"><button class="copy">Copiar</button><pre><code>sudo ufw allow OpenSSH
+sudo ufw allow 'Nginx Full'
+sudo ufw enable
+sudo ufw status</code></pre></div>
+      <div class="callout danger">
+        <strong>Importante</strong>
+        <p>Ejecuta <code>ufw allow OpenSSH</code> <em>antes</em> de <code>ufw enable</code>. Si no, puedes quedarte fuera del servidor. Si pasa, entra con la consola remota (KVM) del Cloud Panel de IONOS.</p>
+      </div>
+
+      <h3>6.6 Instalar Claude Code en el VPS</h3>
+      <div class="code"><button class="copy">Copiar</button><pre><code>curl -fsSL https://claude.ai/install.sh | bash
+source ~/.bashrc
+claude --version</code></pre></div>
+      <p>El servidor no tiene navegador. Al ejecutar <code>claude</code> la primera vez te mostrará un enlace: ábrelo en el navegador de <strong>tu computadora</strong>, inicia sesión y pega en la terminal el código que te dé.</p>
+    </section>
+
+    <!-- 7 -->
+    <section id="remoto">
+      <h2><span class="num">7</span>PyCharm + Claude Code en remoto</h2>
+      <p>Hay dos formas. Empieza por la A si eres principiante; pasa a la B cuando quieras ver los diffs en PyCharm mientras trabajas en el servidor.</p>
+
+      <h3>Opción A: terminal SSH (la más sencilla)</h3>
+      <ol class="steps">
+        <li>En la terminal de PyCharm (o cualquier terminal) conéctate: <code>ssh dev@203.0.113.10</code>.</li>
+        <li>Entra a la carpeta del proyecto: <code>cd ~/proyectos/mi-app</code>.</li>
+        <li>Ejecuta <code>claude</code> y trabaja igual que en local. Revisas los cambios con <code>git diff</code>.</li>
+      </ol>
+
+      <h3>Opción B: Desarrollo remoto de PyCharm (recomendada)</h3>
+      <p>PyCharm Professional puede abrir un proyecto que vive en el servidor. El editor se ve en tu computadora, pero el código, la terminal y Claude corren en el VPS.</p>
+      <ol class="steps">
+        <li>En la pantalla de bienvenida de PyCharm elige <strong>Remote Development → SSH → New Connection</strong>.</li>
+        <li>Usuario <code>dev</code>, host la IP del VPS, puerto <code>22</code>, autenticación con tu llave SSH.</li>
+        <li>Elige la versión del IDE que se instalará en el servidor y la carpeta del proyecto (por ejemplo <code>/home/dev/proyectos/mi-app</code>).</li>
+        <li>Cuando se abra, ve a <strong>Settings → Plugins (Host)</strong> e instala <strong>Claude Code</strong> ahí. El plugin debe estar en el <em>servidor</em>, no solo en tu computadora.</li>
+        <li>Reinicia el IDE remoto, abre la terminal integrada (que ya es del VPS) y ejecuta <code>claude</code>. Los diffs aparecerán en tu PyCharm.</li>
+      </ol>
+      <div class="callout warn">
+        <strong>Recuerda</strong>
+        <p>Claude Code debe estar instalado en el VPS (paso 6.6) para la opción B. El plugin solo conecta el IDE con el Claude que corre en el servidor.</p>
+      </div>
+      <div class="callout tip">
+        <strong>Que no se corte</strong>
+        <p>Para tareas largas en la opción A, usa <code>tmux</code> (<code>sudo apt install tmux</code>, luego <code>tmux new -s claude</code>). Si se cae tu conexión, vuelves con <code>tmux attach -t claude</code> y Claude sigue ahí.</p>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section id="git">
+      <h2><span class="num">8</span>git y GitHub desde el VPS</h2>
+      <ol class="steps">
+        <li>
+          <p>Configura tu identidad en el VPS:</p>
+          <div class="code"><button class="copy">Copiar</button><pre><code>git config --global user.name "Tu Nombre"
+git config --global user.email "tu-correo@remisa"</code></pre></div>
+        </li>
+        <li>
+          <p>Crea una llave SSH <em>en el VPS</em> para hablar con GitHub y muéstrala:</p>
+          <div class="code"><button class="copy">Copiar</button><pre><code>ssh-keygen -t ed25519 -C "vps-remisa"
+cat ~/.ssh/id_ed25519.pub</code></pre></div>
+          <p>Cópiala en GitHub: <strong>Settings → SSH and GPG keys → New SSH key</strong>. Pruébala con <code>ssh -T git@github.com</code>.</p>
+        </li>
+        <li>
+          <p>Clona tu repositorio:</p>
+          <div class="code"><button class="copy">Copiar</button><pre><code>mkdir -p ~/proyectos && cd ~/proyectos
+git clone git@github.com:TU_USUARIO/mi-app.git
+cd mi-app</code></pre></div>
+        </li>
+        <li>
+          <p>Trabaja siempre en una rama nueva. Puedes pedírselo a Claude:</p>
+          <div class="prompt">“Crea una rama llamada feature/login, implementa el login y haz commit con un mensaje claro. No hagas push todavía.”</div>
+          <p>Revisa con <code>git log</code> y <code>git diff main</code>. Cuando estés conforme:</p>
+          <div class="code"><button class="copy">Copiar</button><pre><code>git push -u origin feature/login</code></pre></div>
+          <p>Luego abre el Pull Request en GitHub, revísalo y fusiónalo a <code>main</code>.</p>
+        </li>
+      </ol>
+      <div class="callout danger">
+        <strong>Nunca subas secretos</strong>
+        <p>Contraseñas, claves y el archivo <code>.env</code> van en <code>.gitignore</code>. Pídele a Claude: “revisa que .env esté en .gitignore”.</p>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section id="backend">
+      <h2><span class="num">9</span>Backend: FastAPI + PostgreSQL</h2>
+      <h3>9.1 Crear la base de datos</h3>
+      <div class="code"><button class="copy">Copiar</button><pre><code>sudo -u postgres psql</code></pre></div>
+      <p>Dentro de <code>psql</code> (cambia la contraseña por una segura):</p>
+      <div class="code"><button class="copy">Copiar</button><pre><code>CREATE USER app_user WITH PASSWORD 'cambia-esta-clave';
+CREATE DATABASE app_db OWNER app_user;
+\q</code></pre></div>
+
+      <h3>9.2 Estructura sugerida del proyecto</h3>
+      <div class="code"><pre><code>mi-app/
+├── backend/
+│   ├── app/main.py
+│   ├── requirements.txt
+│   └── .env            ← no se sube a git
+├── frontend/           ← proyecto Vue
+├── CLAUDE.md
+└── .gitignore</code></pre></div>
+
+      <h3>9.3 Pídele a Claude que lo arme</h3>
+      <div class="prompt">“En backend/ crea una API con FastAPI y SQLAlchemy conectada a PostgreSQL usando la variable DATABASE_URL del archivo .env. Incluye un modelo Tarea (id, titulo, hecha) con endpoints CRUD bajo /api/tareas, requirements.txt y tests con pytest.”</div>
+      <p>El archivo <code>backend/.env</code> tendrá algo así:</p>
+      <div class="code"><button class="copy">Copiar</button><pre><code>DATABASE_URL=postgresql+psycopg://app_user:cambia-esta-clave@localhost:5432/app_db</code></pre></div>
+
+      <h3>9.4 Probarlo</h3>
+      <div class="code"><button class="copy">Copiar</button><pre><code>cd ~/proyectos/mi-app/backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000</code></pre></div>
+      <p>En otra terminal del VPS: <code>curl http://127.0.0.1:8000/docs</code>. Si usas la opción B, PyCharm puede reenviar el puerto para que abras <code>http://localhost:8000/docs</code> en tu navegador.</p>
+
+      <h3>9.5 Dejarlo corriendo como servicio</h3>
+      <p>Crea <code>/etc/systemd/system/mi-app.service</code> (con <code>sudo nano</code>):</p>
+      <div class="code"><button class="copy">Copiar</button><pre><code>[Unit]
+Description=API FastAPI de mi-app
+After=network.target postgresql.service
+
+[Service]
+User=dev
+WorkingDirectory=/home/dev/proyectos/mi-app/backend
+EnvironmentFile=/home/dev/proyectos/mi-app/backend/.env
+ExecStart=/home/dev/proyectos/mi-app/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=always
+
+[Install]
+WantedBy=multi-user.target</code></pre></div>
+      <div class="code"><button class="copy">Copiar</button><pre><code>sudo systemctl daemon-reload
+sudo systemctl enable --now mi-app
+sudo systemctl status mi-app</code></pre></div>
+    </section>
+
+    <!-- 10 -->
+    <section id="frontend">
+      <h2><span class="num">10</span>Frontend: Vue</h2>
+      <ol class="steps">
+        <li>
+          <p>Crea el proyecto Vue con Vite (acepta las opciones por defecto si tienes dudas):</p>
+          <div class="code"><button class="copy">Copiar</button><pre><code>cd ~/proyectos/mi-app
+npm create vue@latest frontend
+cd frontend && npm install</code></pre></div>
+        </li>
+        <li>
+          <p>Pídele a Claude la pantalla:</p>
+          <div class="prompt">“En frontend/ crea una vista que liste, agregue y marque como hechas las tareas usando fetch a /api/tareas. En vite.config agrega un proxy de /api a http://127.0.0.1:8000 para desarrollo.”</div>
+        </li>
+        <li>
+          <p>Para desarrollo: <code>npm run dev</code>. Para producción, compila:</p>
+          <div class="code"><button class="copy">Copiar</button><pre><code>npm run build   # genera frontend/dist</code></pre></div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 11 -->
+    <section id="nginx">
+      <h2><span class="num">11</span>NGINX y HTTPS</h2>
+      <p>Crea <code>/etc/nginx/sites-available/mi-app</code> (cambia el dominio por el tuyo, o usa la IP si aún no tienes dominio):</p>
+      <div class="code"><button class="copy">Copiar</button><pre><code>server {
+    listen 80;
+    server_name midominio.com;
+
+    root /home/dev/proyectos/mi-app/frontend/dist;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}</code></pre></div>
+      <div class="code"><button class="copy">Copiar</button><pre><code>sudo ln -s /etc/nginx/sites-available/mi-app /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx
+# NGINX necesita poder leer la carpeta del usuario dev:
+sudo chmod o+x /home/dev /home/dev/proyectos /home/dev/proyectos/mi-app /home/dev/proyectos/mi-app/frontend</code></pre></div>
+
+      <h3>Certificado HTTPS gratis</h3>
+      <p>Con tu dominio apuntando a la IP del VPS (registro A en tu DNS de IONOS):</p>
+      <div class="code"><button class="copy">Copiar</button><pre><code>sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d midominio.com</code></pre></div>
+      <div class="callout tip">
+        <strong>Claude te puede ayudar aquí</strong>
+        <p>Si algo falla, copia el error y pregunta: “sudo nginx -t dice esto, ¿qué está mal?”. Revisa sus propuestas antes de aplicarlas en el servidor.</p>
+      </div>
+    </section>
+
+    <!-- 12 -->
+    <section id="flujo">
+      <h2><span class="num">12</span>Flujo de trabajo diario</h2>
+      <ol class="steps">
+        <li>Abre el proyecto remoto en PyCharm y actualiza: <code>git switch main && git pull</code>.</li>
+        <li>Crea una rama para la tarea: <code>git switch -c feature/lo-que-sea</code>.</li>
+        <li>Arranca <code>claude</code>, pulsa <code>Shift+Tab</code> hasta el <strong>modo plan</strong> y describe la tarea. Revisa el plan.</li>
+        <li>Sal del modo plan, deja que implemente y revisa cada diff en PyCharm.</li>
+        <li>Pídele que ejecute los tests (<code>pytest</code>, <code>npm run build</code>) y corrija lo que falle.</li>
+        <li>Haz commit, <code>git push</code> y abre el Pull Request en GitHub.</li>
+        <li>Tras fusionar, en el VPS: <code>git pull</code>, <code>npm run build</code> y <code>sudo systemctl restart mi-app</code>.</li>
+      </ol>
+      <h3>Ejemplos de buenas peticiones</h3>
+      <div class="prompt">“Lee CLAUDE.md y backend/app/main.py. Propón cómo agregar paginación a /api/tareas, sin escribir código todavía.”</div>
+      <div class="prompt">“El test test_crear_tarea falla con este error: [pega el error]. Encuentra la causa y corrígela.”</div>
+      <div class="prompt">“Revisa mis cambios de esta rama contra main y dime si ves errores o riesgos de seguridad.”</div>
+      <div class="prompt">“Agrega a CLAUDE.md cómo se arranca el backend, el frontend y cómo se ejecutan los tests.”</div>
+    </section>
+
+    <!-- 13 -->
+    <section id="seguridad">
+      <h2><span class="num">13</span>Buenas prácticas y seguridad</h2>
+      <ul>
+        <li><strong>Lee antes de aceptar.</strong> Claude pide permiso para editar y ejecutar comandos. No apruebes en automático lo que no entiendes; pregúntale “¿qué hace este comando?”.</li>
+        <li><strong>Separa desarrollo y producción.</strong> Lo ideal es experimentar en una rama o en otro VPS de pruebas, y no en la base de datos real.</li>
+        <li><strong>Respalda la base de datos</strong> antes de cambios grandes: <code>pg_dump -U app_user -h localhost app_db &gt; respaldo.sql</code>.</li>
+        <li><strong>Cuidado con los comandos destructivos</strong> (<code>rm -rf</code>, <code>DROP TABLE</code>, <code>git push --force</code>). Si Claude los propone, detente y pregunta.</li>
+        <li><strong>Secretos fuera de git y fuera del chat.</strong> No pegues contraseñas de producción en la conversación.</li>
+        <li><strong>Usa <code>CLAUDE.md</code></strong> para dejar reglas del equipo REMISA, por ejemplo: “Nunca modificar archivos en /etc sin preguntar”.</li>
+        <li><strong>Mantén el servidor al día:</strong> <code>sudo apt update && sudo apt upgrade</code> de forma regular.</li>
+      </ul>
+    </section>
+
+    <!-- 14 -->
+    <section id="problemas">
+      <h2><span class="num">14</span>Solución de problemas</h2>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Síntoma</th><th>Qué probar</th></tr></thead>
+        <tbody>
+          <tr><td>PyCharm no detecta a Claude</td><td>Reinicia PyCharm por completo después de instalar el plugin. Arranca <code>claude</code> desde la terminal integrada o usa <code>/ide</code>.</td></tr>
+          <tr><td>En remoto no aparecen los diffs</td><td>El plugin debe estar instalado en el <strong>Host</strong> (Settings → Plugins (Host)) y Claude Code en el VPS.</td></tr>
+          <tr><td><code>claude: command not found</code></td><td>Cierra y abre la terminal o ejecuta <code>source ~/.bashrc</code>.</td></tr>
+          <tr><td>No puedo entrar por SSH</td><td>Revisa la política de firewall en el Cloud Panel de IONOS y <code>sudo ufw status</code>. Usa la consola KVM del panel si te quedaste fuera.</td></tr>
+          <tr><td>502 Bad Gateway en /api</td><td>FastAPI no está corriendo: <code>sudo systemctl status mi-app</code> y <code>journalctl -u mi-app -n 50</code>.</td></tr>
+          <tr><td>403 Forbidden en la página</td><td>NGINX no puede leer <code>dist/</code>. Revisa los permisos (<code>chmod o+x</code> del paso 11) y que exista <code>dist/index.html</code>.</td></tr>
+          <tr><td>Error de conexión a PostgreSQL</td><td>Revisa <code>DATABASE_URL</code> en <code>.env</code> y que el servicio esté activo: <code>sudo systemctl status postgresql</code>.</td></tr>
+          <tr><td><code>Permission denied (publickey)</code> con GitHub</td><td>La llave del VPS no está en GitHub. Repite el paso 8.2 y prueba <code>ssh -T git@github.com</code>.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- 15 -->
+    <section id="checklist">
+      <h2><span class="num">15</span>Checklist final</h2>
+      <p>Marca lo que ya tienes. Tu avance se guarda en este navegador.</p>
+      <ul class="check" id="checklist-items">
+        <li><label><input type="checkbox" data-k="c1"> Claude Code instalado en mi computadora</label></li>
+        <li><label><input type="checkbox" data-k="c2"> Plugin de Claude Code instalado en PyCharm</label></li>
+        <li><label><input type="checkbox" data-k="c3"> Usuario <code>dev</code> y acceso con llave SSH al VPS</label></li>
+        <li><label><input type="checkbox" data-k="c4"> Firewall (IONOS y ufw) con puertos 22, 80 y 443</label></li>
+        <li><label><input type="checkbox" data-k="c5"> Claude Code instalado y con sesión iniciada en el VPS</label></li>
+        <li><label><input type="checkbox" data-k="c6"> Proyecto abierto en remoto desde PyCharm</label></li>
+        <li><label><input type="checkbox" data-k="c7"> Repositorio clonado con llave SSH de GitHub</label></li>
+        <li><label><input type="checkbox" data-k="c8"> FastAPI conectado a PostgreSQL y corriendo con systemd</label></li>
+        <li><label><input type="checkbox" data-k="c9"> Vue compilado y servido por NGINX</label></li>
+        <li><label><input type="checkbox" data-k="c10"> HTTPS con certbot</label></li>
+        <li><label><input type="checkbox" data-k="c11"> Primer Pull Request hecho con ayuda de Claude</label></li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Curso IA REMISA · Módulo “Claude Code con PyCharm y VPS”. Documentación oficial: <a href="https://docs.claude.com/en/docs/claude-code/overview" target="_blank" rel="noopener">Claude Code</a> · <a href="https://docs.claude.com/en/docs/claude-code/jetbrains" target="_blank" rel="noopener">Integración con JetBrains</a>.</p>
+      <p><a href="../index.html">← Volver al curso</a></p>
+    </footer>
+  </main>
+</div>
+
+<script>
+  document.querySelectorAll('.code').forEach(function (block) {
+    var btn = block.querySelector('.copy');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var text = block.querySelector('pre').innerText;
+      var done = function () {
+        btn.textContent = 'Copiado';
+        setTimeout(function () { btn.textContent = 'Copiar'; }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () {});
+      }
+    });
+  });
+
+  (function () {
+    var KEY = 'remisa-claude-pycharm-vps-checklist';
+    var state = {};
+    try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
+    document.querySelectorAll('#checklist-items input').forEach(function (box) {
+      box.checked = !!state[box.dataset.k];
+      box.addEventListener('change', function () {
+        state[box.dataset.k] = box.checked;
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      });
+    });
+  })();
+</script>
+</body>
+</html>
