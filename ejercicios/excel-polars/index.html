@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caso práctico: leer Excel con Polars</title>
+    <style>
+        :root {
+            --fondo: #ffffff; --texto: #1f2328; --suave: #59636e;
+            --caja: #f6f8fa; --borde: #d1d9e0; --acento: #0b5cad;
+            --error: #b42318; --ok: #1a7f37;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --fondo: #0d1117; --texto: #e6edf3; --suave: #9198a1;
+                --caja: #161b22; --borde: #30363d; --acento: #4493f8;
+                --error: #f85149; --ok: #3fb950;
+            }
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; background: var(--fondo); color: var(--texto);
+            font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+        main { max-width: 780px; margin: 0 auto; padding: 32px 16px 64px; }
+        h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 8px; }
+        h2 { font-size: 1.3rem; margin: 40px 0 8px; padding-top: 8px; border-top: 1px solid var(--borde); }
+        .sub { color: var(--suave); margin: 0 0 24px; }
+        a { color: var(--acento); }
+        code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; background: var(--caja); padding: 1px 5px; border-radius: 4px; }
+        pre { background: var(--caja); border: 1px solid var(--borde); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: .85rem; line-height: 1.45; }
+        pre code { background: none; padding: 0; }
+        pre.error { border-left: 4px solid var(--error); }
+        pre.ok { border-left: 4px solid var(--ok); }
+        .prompt { border-left: 4px solid var(--acento); background: var(--caja); padding: 10px 14px; border-radius: 0 8px 8px 0; font-style: italic; }
+        ol li, ul li { margin-bottom: 6px; }
+        .nota { color: var(--suave); font-size: .92rem; }
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="../../index.html">← Volver al inicio</a></p>
+    <h1>Caso práctico: leer Excel con Polars</h1>
+    <p class="sub">Cómo usar Claude Code para diagnosticar y arreglar un script de Python que falla en Windows.</p>
+
+    <h2>1. El punto de partida</h2>
+    <p>Tenemos un script que lee <code>ventas.xlsx</code> con la librería <a href="https://pola.rs/">Polars</a> y muestra el importe total por sucursal. Funcionó en la computadora de un compañero, pero en la nuestra (Windows) truena. Los archivos están en esta misma carpeta:</p>
+    <ul>
+        <li><a href="main.py"><code>main.py</code></a>: el script ya corregido, con comentarios.</li>
+        <li><a href="ventas.xlsx"><code>ventas.xlsx</code></a>: datos de ejemplo.</li>
+        <li><a href="requirements.txt"><code>requirements.txt</code></a>: las dependencias (<code>polars</code> y <code>fastexcel</code>).</li>
+    </ul>
+    <p>La versión original del script, antes de arreglarla, era esta:</p>
+<pre><code>import polars as pl
+
+df = pl.read_excel("ventas.xlsx", sheet_name="Ventas")
+print(df)</code></pre>
+
+    <h2>2. Pedirle ayuda a Claude Code</h2>
+    <p>Abre una terminal en la carpeta del proyecto, ejecuta <code>claude</code> y describe el problema con tus palabras. No hace falta saber la causa:</p>
+    <p class="prompt">Ejecuta main.py. Falla al leer el Excel; averigua por qué y arréglalo.</p>
+    <p>Claude Code ejecuta el script, lee el error completo y propone el cambio. Te pedirá permiso antes de instalar paquetes o editar archivos.</p>
+
+    <h2>3. Primer error: falta <code>fastexcel</code></h2>
+<pre class="error"><code>ModuleNotFoundError: required package 'fastexcel' not found.
+Please install using the command `pip install fastexcel`.</code></pre>
+    <p><strong>Qué pasa:</strong> Polars no trae su propio lector de Excel. <code>pl.read_excel</code> usa por defecto el motor <em>calamine</em>, que vive en un paquete aparte llamado <code>fastexcel</code>. Instalar solo <code>polars</code> no basta.</p>
+    <p><strong>Arreglo:</strong></p>
+<pre class="ok"><code>pip install fastexcel</code></pre>
+    <p>Para que no le vuelva a pasar a nadie, Claude Code también lo anota en <code>requirements.txt</code>, y así basta con <code>pip install -r requirements.txt</code>.</p>
+
+    <h2>4. Segundo error: <code>UnicodeEncodeError</code> en la consola</h2>
+    <p>Ya con <code>fastexcel</code>, el Excel se lee bien, pero al imprimir la tabla aparece otro error:</p>
+<pre class="error"><code>UnicodeEncodeError: 'charmap' codec can't encode characters in position 14-61:
+character maps to &lt;undefined&gt;</code></pre>
+    <p><strong>Qué pasa:</strong> Polars dibuja las tablas con caracteres de recuadro como <code>┌ ─ │ ╞</code>. En Windows, cuando la salida de Python no va directo a la ventana de la consola (por ejemplo, cuando Claude Code ejecuta el script, o cuando rediriges a un archivo con <code>&gt;</code>), Python usa la codificación antigua <code>cp1252</code>. Esa codificación no tiene esos caracteres, así que <code>print</code> no sabe cómo escribirlos.</p>
+    <p><strong>Arreglo:</strong> al inicio del script, le decimos a Python que escriba en UTF-8:</p>
+<pre class="ok"><code>import sys
+
+sys.stdout.reconfigure(encoding="utf-8")</code></pre>
+    <p class="nota">Alternativas sin tocar el código: ejecutar con <code>python -X utf8 main.py</code>, o definir la variable de entorno <code>PYTHONIOENCODING=utf-8</code>. A partir de Python 3.15 el modo UTF-8 viene activado por defecto (PEP 686), pero muchas computadoras todavía tienen versiones anteriores.</p>
+
+    <h2>5. Resultado</h2>
+<pre class="ok"><code>Importe total por sucursal:
+shape: (3, 2)
+┌───────────┬─────────┐
+│ Sucursal  ┆ Importe │
+│ ---       ┆ ---     │
+│ str       ┆ f64     │
+╞═══════════╪═════════╡
+│ Monterrey ┆ 32235.0 │
+│ Saltillo  ┆ 22320.0 │
+│ Torreón   ┆ 12930.0 │
+└───────────┴─────────┘</code></pre>
+
+    <h2>6. Lo que aprendimos</h2>
+    <ol>
+        <li><strong>Describe el síntoma, no la solución.</strong> "Falla al leer el Excel" fue suficiente; Claude Code encontró las dos causas ejecutando el script y leyendo los errores.</li>
+        <li><strong>Un error puede esconder otro.</strong> El problema de codificación solo apareció después de resolver el de <code>fastexcel</code>. Pide a Claude que vuelva a ejecutar hasta que funcione de punta a punta.</li>
+        <li><strong>Pide que deje rastro.</strong> El comentario en <code>main.py</code> y la línea en <code>requirements.txt</code> le ahorran el mismo diagnóstico al siguiente compañero.</li>
+    </ol>
+
+    <h2>Pruébalo tú</h2>
+    <ol>
+        <li>Crea un entorno limpio e instala solo Polars: <code>pip install polars</code>.</li>
+        <li>Borra la línea <code>sys.stdout.reconfigure(...)</code> de <code>main.py</code>.</li>
+        <li>Abre Claude Code en la carpeta y pídele que ejecute el script y lo arregle. Observa cómo encuentra los dos errores.</li>
+    </ol>
+</main>
+</body>
+</html>
